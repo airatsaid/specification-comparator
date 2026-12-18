@@ -6,7 +6,7 @@ function column(headers:string[],key:string):number { const h=headers.map(normal
 function valueOf(v:ExcelJS.CellValue):CellValue {
  if(v===null||v===undefined)return null;
  if(v instanceof Date)return v;
- if(typeof v==='object'&&'result' in v){
+ if(typeof v==='object'&&('formula' in v||'sharedFormula' in v||'result' in v)){
   const formula=v as ExcelJS.CellValue & {result?:unknown;formula?:string};
   if(formula.result!==undefined)return formula.result as CellValue;
   const expression=typeof formula.formula==='string'?(formula.formula.startsWith('=')?formula.formula:`=${formula.formula}`):'';
