@@ -1,0 +1,17 @@
+{
+  "name": "SPEC DIFF — Сравнение спецификаций",
+  "short_name": "SPEC DIFF",
+  "description": "Локальное сравнение версий проектных спецификаций Excel",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111116",
+  "theme_color": "#111116",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
