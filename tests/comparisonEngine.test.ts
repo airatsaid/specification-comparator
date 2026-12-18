@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';
+import { normalize, similarity, numeric } from '../src/utils/normalization';
+import type { SpecDocument, SpecRow } from '../src/types/specification';
+import { compareSpecifications } from '../src/services/comparisonEngine'; import { findMatches } from '../src/services/matchingEngine';
+const row=(id:string,values:(string|number|null)[],section='Кабельная продукция'):SpecRow=>({id,excelRow:Number(id.slice(1)),values,normalized:values.map(normalize),sectionPath:[section],kind:'item',position:String(values[0]??''),quantity:Number(values[3]),mdm:String(values[2]??'')});
+const doc=(rows:SpecRow[]):SpecDocument=>({fileName:'fixture.xlsx',sheetName:'Лист1',headers:['Поз.','Наименование','Код МДМ','Количество','Тип','Ед. измерения'],rows,columnCount:6,rowCount:rows.length+1,quantityColumn:3,warnings:[],errors:[],columnMap:{position:0,name:1,mdm:2,quantity:3,type:4,unit:5}});
+describe('normalization',()=>{it('normalizes whitespace, case and ё',()=>expect(normalize('  Ёлка  АВБ  ')).toBe('елка авб'));it('scores identical strings as exact',()=>expect(similarity('кабель силовой','кабель силовой')).toBe(1));it('evaluates simple Excel arithmetic formulas',()=>expect(numeric('=2/50')).toBe(0.04));});
+describe('comparison engine',()=>{
+ it('detects an added item',()=>{const old=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м'])]);const next=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м']),row('r3',['2','Труба ПНД','202',5,'ПНД','м'])]);const result=compareSpecifications(old,next);expect(result.stats.added).toBe(1);});
+ it('detects an excluded item',()=>{const old=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м'])]);const next=doc([]);const result=compareSpecifications(old,next);expect(result.stats.removed).toBe(1);});
+ it('detects quantity delta without duplicate row',()=>{const old=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м'])]);const next=doc([row('r2',['1','Кабель АВБ','101',14,'АВБ','м'])]);const result=compareSpecifications(old,next);expect(result.changes).toHaveLength(1);expect(result.changes[0].kind).toBe('quantity');expect(result.changes[0].quantityDelta).toBe(4);});
+ it('detects a quantity decrease with a negative delta',()=>{const old=doc([row('r2',['1','Кабель АВБ','101',14,'АВБ','м'])]);const next=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м'])]);const result=compareSpecifications(old,next);expect(result.changes[0].quantityDelta).toBe(-4);});
+ it('does not automatically merge records with distinct MDM and names',()=>{const old=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м'])]);const next=doc([row('r2',['1','Труба ПНД','202',10,'ПНД','м'])]);const result=compareSpecifications(old,next);expect(result.stats.added).toBe(1);expect(result.stats.removed).toBe(1);});
+ it('detects characteristic changes in a matched item',()=>{const old=doc([row('r2',['1','Кабель АВБ','101',10,'АВБ','м'])]);const next=doc([row('r2',['1','Кабель АВБ','101',10,'ВБШв','м'])]);const match=findMatches(old,next);const result=compareSpecifications(old,next,match.review);expect(result.changes.length).toBeGreaterThan(0);});
+});
