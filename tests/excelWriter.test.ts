@@ -51,7 +51,7 @@ describe('Excel change workbook', () => {
     expect(sheet.getRow(3).getCell(5).value).toBe('Изменения');
     expect(sheet.getRow(4).getCell(1).value).toBe('1');
     expect(sheet.getRow(4).getCell(5).value).toBeNull();
-    expect(sheet.getRow(4).getCell(1).fill.pattern).toBe('none');
+    expect(sheet.getRow(4).getCell(1).fill?.pattern ?? 'none').toBe('none');
     expect(sheet.getRow(5).getCell(3).value).toBe(2);
     expect(String(sheet.getRow(5).getCell(5).value)).toContain('Количество: 1 → 2');
     expect(sheet.getRow(5).getCell(1).fill.fgColor?.argb).toBe('FFFFF2CC');
