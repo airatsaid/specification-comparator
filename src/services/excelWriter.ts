@@ -95,7 +95,7 @@ export async function createChangeWorkbook(oldFile: File, newFile: File, oldDoc:
   changeHeader.value = 'Изменения';
   changeHeader.alignment = { ...changeHeader.alignment, vertical: 'middle', wrapText: true };
   sheet.getColumn(changeColumn).width = 44;
-  const outputColumn = (zeroBasedColumn: number): number => zeroBasedColumn + (zeroBasedColumn >= insertColumnAt - 1 ? 1 : 0);
+  const outputColumn = (zeroBasedColumn: number): number => zeroBasedColumn + 1 + (zeroBasedColumn >= insertColumnAt - 1 ? 1 : 0);
 
   const rowBySource = new Map<number, number>(newDoc.rows.map(row => [row.excelRow, row.excelRow]));
   const changesByNew = new Map(result.changes.filter(change => change.newRow).map(change => [change.newRow!.id, change]));
