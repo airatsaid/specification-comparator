@@ -1,0 +1,2 @@
+import type { ComparisonStats as Stats } from '../types/comparison';
+export function ComparisonStats({stats}:{stats:Stats}){const items:[string,number][]=[['Проверено позиций',stats.checked],['Добавлено',stats.added],['Исключено',stats.removed],['Изменено количество',stats.quantity],['Изменены характеристики',stats.characteristics],['Несколько изменений',stats.multiple],['Без изменений',stats.unchanged]];return <div className="stats-grid">{items.map(([label,value])=><div className="stat" key={label}><span>{label}</span><b>{value}</b></div>)}</div>}
